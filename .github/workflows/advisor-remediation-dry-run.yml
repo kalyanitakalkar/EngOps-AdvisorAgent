@@ -1,0 +1,43 @@
+name: Advisor remediation dry run
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions: {}
+
+jobs:
+  validate-issue:
+    if: github.repository == 'kalyanitakalkar/EngOps-AdvisorAgent' && github.event.issue.user.login == 'kalyanitakalkar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Validate recommendation type and report
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event_file:
+              issue = json.load(event_file)["issue"]
+
+          fields = [
+              match.group(1).strip()
+              for line in (issue.get("body") or "").splitlines()
+              if (match := re.fullmatch(r"[ \t]*recTypeId[ \t]*:(.*)", line))
+          ]
+          guid = r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}"
+          valid = len(fields) == 1 and re.fullmatch(guid, fields[0], re.IGNORECASE)
+
+          if valid:
+              message = f"Issue #{issue['number']}: validated recTypeId `{fields[0].lower()}`."
+              detail = "No API request sent. The remediation API's recommendationId mapping is not configured."
+          else:
+              message = f"Issue #{issue['number']}: skipped."
+              detail = "Expected exactly one `recTypeId: <GUID>` line in the issue body."
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write(f"### Advisor remediation dry run\n\n{message}\n\n{detail}\n")
+          PY
