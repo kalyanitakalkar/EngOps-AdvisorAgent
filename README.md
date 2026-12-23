@@ -39,6 +39,24 @@ An AI-powered agent that helps you optimize, protect, and modernize your Azure w
 
 ---
 
+## Advisor issue remediation (dry run)
+
+The GitHub Actions workflow validates issues opened or edited in
+`kalyanitakalkar/EngOps-AdvisorAgent` and authored by `kalyanitakalkar`.
+Put exactly one `recTypeId: <GUID>` line in the issue body:
+
+```text
+recTypeId: 11111111-1111-4111-8111-111111111111
+```
+
+The example is synthetic. Use only non-sensitive data in public issues.
+The workflow reports the parsed ID or skip reason in the Actions run summary.
+It does not send anything to SRE Agent or Azure. The remediation API's
+`recommendationId` is a separate input until its mapping is confirmed.
+The workflow must be on the default branch to receive issue events; edit an
+existing issue to test it after merging. Existing issues are not scanned
+automatically.
+
 ## Prerequisites
 
 | Tool | Version | Install |
